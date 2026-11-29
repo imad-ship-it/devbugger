@@ -1,0 +1,46 @@
+{
+  "classifier": {
+    "name": "Rules",
+    "params": {}
+  },
+  "regressor": {
+    "name": "Source mean",
+    "params": {}
+  },
+  "train_count": 528,
+  "test_count": 139,
+  "excluded_count": 133,
+  "classification_test_count": 138,
+  "correct": 125,
+  "accuracy": 0.9057971014492754,
+  "weighted_f1": 0.9053924163802243,
+  "mae": 5555.648583217144,
+  "rmse": 11361.407414691523,
+  "rule_accuracy": 0.9057971014492754,
+  "rule_f1": 0.9053924163802243,
+  "source_mean_rmse": 11361.407414691523,
+  "classifier_cv_f1": 0.9585325852440436,
+  "regressor_cv_rmse": 6592.0916678530575,
+  "source_mean_cv_rmse": 6592.0916678530575,
+  "shared_github_repositories": 0,
+  "github_svm_f1": {
+    "Report-stratified": 0.8660917980692622,
+    "Repository-disjoint": 0.7152164501060881
+  },
+  "by_source": {
+    "GitHub": {
+      "count": 89,
+      "classification_count": 88,
+      "accuracy": 0.8636363636363636,
+      "mae": 8431.063870282953,
+      "rmse": 14157.273316073883
+    },
+    "Stack Overflow": {
+      "count": 50,
+      "classification_count": 50,
+      "accuracy": 0.98,
+      "mae": 437.40937224000004,
+      "rmse": 1443.6959106880997
+    }
+  }
+}

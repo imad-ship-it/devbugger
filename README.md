@@ -1,6 +1,6 @@
 # DevBugger
 
-DevBugger helps developers triage English-language bug reports from MERN applications (MongoDB, Express, React and Node.js). Enter a report and its source in the React app. A linear support vector machine (SVM) predicts the bug category, then a Decision Tree uses the report and predicted category to estimate elapsed hours.
+DevBugger triages English-language MERN bug reports from GitHub and Stack Overflow. The current classifier uses keyword rules. Its time estimate is the average elapsed time among training reports from the same platform.
 
 ## Run the app in VS Code
 
@@ -10,15 +10,15 @@ Open the DevBugger repository folder in VS Code and choose **Terminal → New Te
 npm.cmd --prefix app start
 ```
 
-The launcher builds the React interface and fits the two selected models on the original 640 training reports. When the terminal prints **DevBugger is ready at http://127.0.0.1:8765**, [open the analyzer in your browser](http://127.0.0.1:8765). Keep the terminal open while using the app. Press **Ctrl+C** there to stop it.
+The launcher builds the React interface and fits the estimators selected in the evaluation notebook. When the terminal prints **DevBugger is ready at http://127.0.0.1:8765**, [open the analyzer](http://127.0.0.1:8765). Keep the terminal open while using the app. Press **Ctrl+C** to stop it.
 
 ### Try the example
 
-1. Click **Load example** to fill in the held-out GitHub issue *How to handle content-type mismatch?*
-2. Click **Analyze report**. The expected result is **API error** and **68.94 hours**. The issue actually closed in about 4½ minutes.
-3. To try your own report, select **GitHub** or **Stack Overflow**, enter a title, description, or both, and click **Analyze report** again.
+1. Click **Load example** to fill in a verified held-out report.
+2. Click **Analyze report** to see its category and the conditional time estimate. The included GitHub example returns **API error** and **3,413.23 hours**.
+3. Select a platform and enter a title, description, or both to analyze another report.
 
-GitHub time runs from issue creation to closure. Stack Overflow time runs from question creation to the posting of its accepted answer. Both measurements include waiting. On the 160 held-out reports, the SVM classified **147 correctly (91.88%)** and the tree’s average absolute timing error was **3,654 hours**. Open **Model notes** in the app for the comparison with simpler estimates.
+GitHub time runs from filing until an issue closes as completed. Stack Overflow time runs from posting a question until its accepted answer is posted. These estimates apply to reports that eventually reach the corresponding outcome. Both include waiting. The average absolute timing error was **5,556 hours** across the 139 held-out reports.
 
 ### One-time setup
 
@@ -34,7 +34,19 @@ The launcher automatically uses the Python environment in `.venv`. After setup, 
 
 ## Semester project and Assignment 3
 
-The [main training and evaluation notebook](./project/main_model_training_and_evaluation.ipynb) is the notebook named `assignment_03.ipynb` in the submitted Assignment 3 PDF. It compares five classifiers and five regressors on 800 reports using the same 640/160 split for both tasks, stratified by source and bug category. To reproduce the results, open the notebook in VS Code, select `.venv` as its Python kernel, and choose **Run All** with `project/` as the working directory.
+The [final training and evaluation notebook](./project/main_model_training_and_evaluation.ipynb) compares classifiers and time estimators with the archived keyword rules, the majority category, the global mean and a per-platform mean. To reproduce the results offline, open the notebook in VS Code, select the project virtual environment as the kernel and run all cells with `project/` as the working directory. The notebook writes the model selections and held-out metrics used by the app to [evaluation.json](./project/evaluation.json).
+
+The frozen dataset contains 800 reports. The current experiment uses 667 verified opening versions. We recovered 417 GitHub opening events and 250 Stack Overflow first revisions. The other 133 reports lack a verified original in the queried archive and are excluded. We retain original text spans that also appear in the published excerpt to avoid restoring removed material. Shared preprocessing strips redaction placeholders and computes all body features on the same 3,000-character window.
+
+All three modeling notebooks read a [saved split by report ID](./project/devbugger_split.csv). It assigns 528 reports to training and 139 to testing. GitHub repositories stay together across partitions. Three AI reviewers independently relabeled disjoint batches of held-out filing excerpts without the original labels, repository metadata or model predictions. One report had insufficient evidence for a category and remains in the timing evaluation. The selected keyword classifier matched 125 of the 138 scored labels (90.58%).
+
+The [filing excerpts and provenance](./project/devbugger_filings.csv) and [blinded labels](./project/devbugger_test_labels.csv) are versioned alongside the split. [recover_filings.py](./project/recover_filings.py) queries the public archives when preparing a new dataset version. [freeze_split.py](./project/freeze_split.py) reproduces the assignments from the frozen files. If the eligible cohort changes, review the new test IDs and their labels before rerunning the experiment.
+
+Run the regression tests from the repository root in PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -v
+```
 
 | Project resource | What it contains |
 | --- | --- |
@@ -43,4 +55,4 @@ The [main training and evaluation notebook](./project/main_model_training_and_ev
 | [Collection pipeline](./project/devbugger_pipeline_800.zip) | Frozen inputs and scripts for rebuilding the dataset. |
 | [Data audit](./project/data_audit.ipynb) and [data preparation](./project/data_preparation.ipynb) | Checks on labels, timestamps and duplicates, followed by the early feature preparation exercise. |
 
-The final report and viva study guide are saved locally in `project/output/pdf/`. The editable presentation is in `project/output/slides/`. Git ignores both folders.
+The local PDFs in `project/output/pdf/` and the presentation in `project/output/slides/` document the original semester submission. The notebook and evaluation JSON above contain the revised results.

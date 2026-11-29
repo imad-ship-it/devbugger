@@ -82,13 +82,14 @@ aside {min-width:0;display:grid;gap:17px}
 .empty-result h3 {font-size:18px;letter-spacing:-.5px;margin:3px 0 5px}
 .empty-result p,.result-body p {font-size:13px;line-height:1.5;color:#5c6c5e}
 .empty-result p {max-width:260px}
-.pipeline {border-top:1px solid #e8ece5;display:flex;align-items:center;gap:8px;color:#536956;font:10.5px var(--mono);padding:13px 23px}
+.pipeline {border-top:1px solid #e8ece5;display:flex;flex-wrap:wrap;align-items:center;gap:5px 18px;color:#536956;font:10.5px var(--mono);padding:13px 23px}
 .result-body {padding:21px 24px 14px}
 .result-body h3 {letter-spacing:-1px;font-size:29px;line-height:1.2;margin:6px 0}
 .duration {padding:13px 15px;background:#f0f6e9;border-radius:8px;margin-top:16px}
 .duration strong {font-size:29px;font-weight:680;color:#2a5137;letter-spacing:-1px}
 .duration small {font-size:15px;font-weight:550}
 .evaluation {border:1px solid #d6dfcd;border-radius:13px;background:#edf2e6;padding:15px 21px 18px}
+.evaluation-status {font-size:13px;color:var(--muted);margin-top:9px}
 .eval-heading {display:flex;align-items:center;justify-content:space-between}
 .eval-heading a {color:#556c51;display:grid;place-items:center;min-width:25px;min-height:25px;border-radius:5px}.eval-heading a:hover {background:#dce7d4}
 .metrics {display:grid;grid-template-columns:1fr 1fr;margin-top:9px}

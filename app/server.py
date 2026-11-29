@@ -7,7 +7,11 @@ from mimetypes import guess_type
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from model import DevBugger
+if not __package__:
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.model import DevBugger
 
 DIST = Path(__file__).resolve().parent / "dist"
 MAX_BYTES = 1_048_576
@@ -35,7 +39,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         route = unquote(urlsplit(self.path).path)
         if route == "/api/status":
-            return self.send_json({"ready": True})
+            return self.send_json({"ready": True, "evaluation": self.server.models.evaluation})
         if route == "/api/example":
             return self.send_json(self.server.models.example)
         asset = (DIST / route.lstrip("/")).resolve()
@@ -67,7 +71,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
-    print("Fitting the notebook's selected models on the original 640 training reports...", flush=True)
+    print("Loading the selected models and verified training reports...", flush=True)
     with AppServer(("127.0.0.1", args.port), DevBugger()) as server:
         print(f"DevBugger is ready at http://127.0.0.1:{server.server_port}", flush=True)
         try:
