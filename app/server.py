@@ -69,11 +69,12 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     print("Loading the selected models and verified training reports...", flush=True)
-    with AppServer(("127.0.0.1", args.port), DevBugger()) as server:
-        print(f"DevBugger is ready at http://127.0.0.1:{server.server_port}", flush=True)
+    with AppServer((args.host, args.port), DevBugger()) as server:
+        print(f"DevBugger is ready at http://{args.host}:{server.server_port}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
