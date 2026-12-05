@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  Activity, ArrowRight, ArrowUpRight, BookOpen, Braces, Bug, Check, ChevronRight,
+  Activity, ArrowRight, ArrowUpRight, Braces, Bug, Check, ChevronRight,
   Clock3, Crosshair, FileText, FlaskConical, GitFork, Layers3, LoaderCircle,
-  ScanLine, TriangleAlert,
+  ScanLine, TriangleAlert, Cable, KeyRound, Database, Globe, Terminal, RotateCcw,
 } from 'lucide-react';
 import '@fontsource-variable/dm-sans';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import './style.css';
 import Specimen from './Specimen.jsx';
+import Performance from './Performance.jsx';
+import Landing, { Header } from './Landing.jsx';
 
 const REPO = 'https://github.com/imad-ship-it/devbugger';
 const categories = {
@@ -19,6 +21,7 @@ const categories = {
   State_Management: ['State management', 'How the application tracks and updates state.'],
 };
 const blank = { title: '', body: '', source: 'GitHub' };
+const categoryIcons = { API_Error: Cable, Authentication: KeyRound, CORS_Error: Globe, Database_Connection: Database, State_Management: Layers3 };
 const sources = ['GitHub', 'Stack Overflow'];
 const fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 });
@@ -58,22 +61,11 @@ async function request(path, options) {
   return data;
 }
 
-function Header({ view }) {
-  return <header className="site-header"><div className="shell header-inner">
-    <a className="brand" href="#analyzer" aria-label="DevBugger home"><span className="brand-mark"><Bug size={23} /></span>DevBugger<span className="brand-period">.</span></a>
-    <nav aria-label="Workspace">
-      <a className={view === 'analyzer' ? 'active' : ''} href="#analyzer" aria-current={view === 'analyzer'?'page':undefined}><ScanLine size={16}/> Analyzer</a>
-      <a className={view === 'models' ? 'active' : ''} href="#models" aria-current={view === 'models'?'page':undefined}><BookOpen size={16}/> Model notes</a>
-    </nav>
-    <a className="repo" href={REPO} aria-label="Repository" target="_blank" rel="noreferrer"><GitFork size={16}/> <span>Repository</span> <ArrowUpRight size={13}/></a>
-  </div></header>;
-}
-
-function Banner({ models }) {
+function ModelBanner() {
   return <section className="banner"><div className="banner-copy">
-    <div className="overline banner-label"><i/> MERN TRIAGE LAB</div>
-    <h1>{models ? 'Model notes' : 'Bug report analyzer'}</h1>
-    <p>{models ? 'See how the selected methods performed on held-out reports.' : 'Estimate the bug category and time to issue closure or an accepted answer.'}</p>
+    <div className="overline banner-label"><Bug size={15}/> MERN TRIAGE LAB</div>
+    <h1>Model performance</h1>
+    <p>See how the selected methods performed on held-out reports.</p>
   </div><div className="banner-art"><Specimen/></div></section>;
 }
 
@@ -90,27 +82,32 @@ function EmptyResult() {
 }
 
 function Result({ result, busy, evaluation }) {
+  const Icon = categoryIcons[result?.bug_type] || Crosshair;
   return <section className="card result-card" aria-label="Prediction results">
-    <div className="card-heading"><div className="card-title"><span className="icon-tile"><Activity size={19}/></span><h2>Prediction</h2></div>
-      <span className={'result-tag ' + (result ? 'complete' : '')}><i/>{busy?'Running':result?'Complete':'Standby'}</span>
+    <div className="card-heading">
+      <div className="card-title"><span className="icon-tile"><Activity size={19}/></span><h2>Prediction</h2></div>
+      <span className={'result-tag ' + (result ? 'complete' : '')}><i/>{busy ? 'Running' : result ? 'Complete' : 'Standby'}</span>
     </div>
     <div aria-live="polite" aria-atomic="true">
-      {busy ? <div className="empty-result"><LoaderCircle size={35} className="spin"/><h3>Analyzing report</h3></div>
-        : result ? <div className="result-body">
-          <div className="overline"><Crosshair size={14}/> PREDICTED CATEGORY</div>
-          <h3>{categories[result.bug_type]?.[0] || result.bug_type}</h3>
-          <p>{categories[result.bug_type]?.[1]}</p>
-          <div className="duration"><div className="overline"><Clock3 size={14}/> ESTIMATED TIME</div><strong>{fmt.format(result.estimated_hours)} <small>hours</small></strong>
-          <p>{endpoints[result.source]}</p>
-          {evaluation?.by_source && !evaluation.by_source[result.source]?.count && <p>The test set contained no {result.source} reports.</p>}</div>
+      {busy ? <div className="empty-result"><LoaderCircle size={35} className="spin"/><h3>Analysing report…</h3></div>
+        : result ? <div className="result-body" data-category={result.bug_type}>
+          <section className="category-result">
+            <div className="overline"><Icon size={18}/> Predicted category</div>
+            <h3>{categories[result.bug_type]?.[0] || result.bug_type}</h3>
+            <p>{categories[result.bug_type]?.[1]}</p>
+            {evaluation && <small>{modelName(evaluation.classifier)}</small>}
+          </section>
+          <section className="duration">
+            <div className="overline"><Clock3 size={18}/> Estimated elapsed time</div>
+            <strong>{fmt.format(result.estimated_hours)} <small>hours</small></strong>
+            <p>{endpoints[result.source]}</p>
+            {evaluation && <small>{modelName(evaluation.regressor)} · {result.source}</small>}
+            {evaluation?.by_source && !evaluation.by_source[result.source]?.count && <p>The test set contained no {result.source} reports.</p>}
+          </section>
         </div> : <EmptyResult/>}
     </div>
-    {evaluation && <div className="pipeline">
-      <span>Category · {modelName(evaluation.classifier)}</span><span>Time · {modelName(evaluation.regressor)}</span>
-    </div>}
   </section>;
 }
-
 function Evaluation({ evaluation, statusText }) {
   return <section className="evaluation"><div className="eval-heading"><div className="overline">HELD-OUT EVALUATION</div><a href="#models" aria-label="View model evaluation notes"><ArrowUpRight size={17}/></a></div>
     {evaluation ? <div className="metrics">
@@ -131,10 +128,13 @@ function ModelNotes({ evaluation, statusText }) {
     'Source mean': 'Uses the average elapsed time for training reports from the selected platform.',
     'Global mean': 'Uses the average elapsed time across all training reports.',
   }[regressor.name] || 'Estimates elapsed hours from report features. Training used log-transformed durations.';
-  return <div className="notes-grid">
+  return <><Performance evaluation={evaluation} fmt={fmt} percent={percent} modelName={modelName}/><details className="method-notes"><summary>Prediction methods and test notes</summary><div className="notes-grid">
     <section className="card notes-card"><div className="card-title"><span className="icon-tile"><Braces size={19}/></span><h2>Prediction pipeline</h2></div>
       <h3>{modelName(classifier)}</h3><p>{classifierDescription}</p>
-      <div className="class-chips">{Object.entries(categories).map(([key,[name]])=><span key={key}>{name}</span>)}</div>
+      <div className="class-chips">{Object.entries(categories).map(([key,[name]])=>{
+        const Icon = categoryIcons[key];
+        return <span key={key} data-category={key}><Icon size={14} aria-hidden="true"/>{name}</span>;
+      })}</div>
       <h3>{modelName(regressor)}</h3><p>{regressorDescription}</p>
     </section>
     <section className="card notes-card"><div className="card-title"><span className="icon-tile"><FlaskConical size={19}/></span><h2>Test results</h2></div>
@@ -146,12 +146,13 @@ function ModelNotes({ evaluation, statusText }) {
         {regressor.name !== 'Source mean' && <> Using the training average for each platform gave a root mean squared error of {fmt.format(evaluation.source_mean_rmse)} hours.</>}</p>
       <p className="note-callout">The timing data cover completed GitHub issues and Stack Overflow questions with an accepted answer. Both durations include waiting.</p>
     </section>
-  </div>;
+  </div></details></>;
 }
 
 function App() {
-  const currentView = () => window.location.hash === '#models' ? 'models' : 'analyzer';
-  const [view, setView] = useState(currentView);
+  const currentRoute = () => window.location.hash.slice(1) || 'home';
+  const [route, setRoute] = useState(currentRoute);
+  const view = ['analyzer', 'models'].includes(route) ? route : 'home';
   const [report, setReport] = useState(blank);
   const [result, setResult] = useState(null);
   const [exampleUrl, setExampleUrl] = useState('');
@@ -162,6 +163,8 @@ function App() {
   const statusText = online === null ? 'Loading evaluation…' : 'Evaluation results are unavailable.';
   const titleRef = useRef(null);
   const resultsRef = useRef(null);
+  const descriptionRef = useRef(null);
+  const previousRoute = useRef(route);
   useEffect(() => {
     if (result && window.matchMedia('(max-width: 720px)').matches) {
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -169,7 +172,7 @@ function App() {
     }
   }, [result]);
   useEffect(() => {
-    const change = () => {setView(currentView()); window.scrollTo(0, 0);};
+    const change = () => setRoute(currentRoute());
     window.addEventListener('hashchange', change);
     return () => window.removeEventListener('hashchange', change);
   }, []);
@@ -193,14 +196,40 @@ function App() {
     const timer = setInterval(ping,30000);
     return () => {active = false;clearInterval(timer);};
   }, []);
+  useEffect(() => {
+    document.title = view === 'home' ? 'DevBugger · MERN bug triage' : view === 'models' ? 'DevBugger · Model performance' : 'DevBugger · Bug analyser';
+    const section = document.getElementById(route);
+    if (previousRoute.current !== route) {
+      const heading = section?.querySelector('h2') || document.querySelector('main h1');
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+      previousRoute.current = route;
+    }
+    if (view === 'home' && section) {
+      section.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [route, view]);
+  function applyExample({title, body, source, url}) {
+    setReport({title, body, source}); setExampleUrl(url); setResult(null); setError(''); setOnline(true);
+  }
   function setField(field,value) {
     setReport({...report,[field]:value});setResult(null);setError('');setExampleUrl('');
+  }
+  function resetReport() {
+    setReport(blank);
+    setResult(null);
+    setError('');
+    setExampleUrl('');
+    titleRef.current?.focus();
   }
   async function loadExample() {
     setBusy('example');setError('');
     try {
-      const {title,body,source,url} = await request('/api/example');
-      setReport({title,body,source});setExampleUrl(url);setResult(null);setOnline(true);
+      applyExample(await request('/api/example'));
     } catch (err) {setError(err.message);}
     finally {setBusy('');}
   }
@@ -212,17 +241,27 @@ function App() {
     setBusy('predict');setError('');setResult(null);
     try {
       const data = await request('/api/predict', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(report)});
+      if (!data || typeof data.bug_type !== 'string' || !data.bug_type.trim() || !Number.isFinite(data.estimated_hours)) {
+        throw new Error('The prediction service returned an incomplete result. Please try again.');
+      }
       setResult({...data,source:report.source});setOnline(true);
     } catch (err) {setError(err.message);}
     finally {setBusy('');}
   }
-  return <><Header view={view}/><main className="shell">
-    <div className="context"><div className="crumb">Workspace <ChevronRight size={13}/> <b>{view==='models'?'Model notes':'Analyzer'}</b></div>
+  return <><Header key={route} route={route}/>{view === 'home' ?
+    <Landing categories={categories} categoryIcons={categoryIcons} repo={REPO} request={request} busy={!!busy} onExample={example => {
+      applyExample(example);
+      window.location.hash = 'analyzer';
+    }}/> : <main className="shell">
+    <div className="context"><div className="crumb">Workspace <ChevronRight size={13}/> <b>{view==='models'?'Model performance':'Bug analyser'}</b></div>
     <span className={'health '+(online===true?'is-online':'')}><i/>{online===null?'Connecting':online?'Models online':'Service offline'}</span></div>
-    <Banner models={view==='models'}/>
-    {view === 'models' ? <ModelNotes evaluation={evaluation} statusText={statusText}/> : <div className="workspace">
+    {view === 'models' ? <><ModelBanner/><ModelNotes evaluation={evaluation} statusText={statusText}/></> : <div className="workspace">
+      <div className="workspace-heading">
+        <h1>Bug analyser<span>.</span></h1>
+        <p>Choose a source and enter a title, a description, or both.</p>
+      </div>
       <section className="card form-card"><div className="card-heading">
-        <div className="card-title"><span className="icon-tile"><FileText size={19}/></span><h2>Report input</h2></div>
+        <div className="card-title"><span className="icon-tile"><FileText size={19}/></span><h2>Bug report</h2></div>
         <button type="button" className="example-button" onClick={loadExample} disabled={!!busy}><FlaskConical size={15}/>{busy==='example'?'Loading…':'Load example'}</button>
       </div><form onSubmit={analyze}>
         <fieldset disabled={!!busy}><legend>Report source</legend><div className="sources">{sources.map(s=><label className={report.source===s?'source selected':'source'} key={s}>
@@ -230,15 +269,23 @@ function App() {
           <SourceIcon source={s}/>{s}<span className="radio-mark">{report.source===s&&<Check size={10} strokeWidth={3}/>}</span>
         </label>)}</div></fieldset>
         <div className="field"><label htmlFor="title">Report title</label><input id="title" ref={titleRef} value={report.title} placeholder="e.g. Login request returns a 401 after token refresh" onChange={e=>setField('title',e.target.value)} disabled={!!busy}/></div>
-        <div className="field"><label htmlFor="body">Description</label><textarea id="body" rows="4" value={report.body} placeholder="Describe what happened. Include any error messages, stack traces or steps to reproduce." onChange={e=>setField('body',e.target.value)} disabled={!!busy}/></div>
+        <div className="field terminal">
+          <div className="editor-bar"><label htmlFor="body"><Terminal size={16} aria-hidden="true"/> Description</label>
+            <button type="button" disabled={!!busy || !report.body} onClick={() => {setField('body', ''); descriptionRef.current?.focus();}}>Clear description</button>
+          </div>
+          <textarea id="body" ref={descriptionRef} rows="7" spellCheck={false} autoCapitalize="off" value={report.body}
+            placeholder="Paste an error message, stack trace or steps to reproduce…" onChange={e => setField('body', e.target.value)} disabled={!!busy}/>
+        </div>
         {exampleUrl && <a className="example-source" href={exampleUrl} target="_blank" rel="noreferrer">View original {report.source === 'GitHub' ? 'GitHub issue' : 'Stack Overflow question'} <ArrowUpRight size={13}/></a>}
         {error && <p className="error" role="alert"><TriangleAlert size={16}/>{error}</p>}
-        <button className="analyze" disabled={!!busy} type="submit">{busy==='predict'?<LoaderCircle className="spin" size={17}/>:<ScanLine size={17}/>} {busy==='predict'?'Analyzing…':'Analyze report'}<ArrowRight size={17}/></button>
+        <div className="form-actions">
+          <button type="button" className="reset-report" disabled={!!busy} onClick={resetReport}><RotateCcw size={16}/>Reset</button>
+          <button className="analyze" disabled={!!busy} type="submit">{busy==='predict'?<LoaderCircle className="spin" size={17}/>:<ScanLine size={17}/>} {busy==='predict'?'Analysing…':'Analyse Bug'}<ArrowRight size={17}/></button></div>
       </form></section>
       <aside ref={resultsRef}><Result result={result} busy={busy==='predict'} evaluation={evaluation}/><Evaluation evaluation={evaluation} statusText={statusText}/></aside>
     </div>}
     <footer><span><Bug size={15}/> DevBugger</span><span>Machine Learning Fundamentals</span></footer>
-  </main></>;
+  </main>}</>;
 }
 
 createRoot(document.getElementById('root')).render(<App/>);
