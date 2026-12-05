@@ -2,6 +2,8 @@
 
 DevBugger triages English-language MERN bug reports from GitHub and Stack Overflow. The current classifier uses keyword rules. Its time estimate is the average elapsed time among training reports from the same platform.
 
+Use **Bug Analyser** to classify a report and estimate elapsed hours. Open **Model Performance** to see how often the classifier matched the reviewed labels and how far the time estimates were from the observed outcomes, overall and by platform.
+
 ## Run the app in VS Code
 
 Open the DevBugger repository folder in VS Code and choose **Terminal → New Terminal**. If this is your first run on this computer, complete the [one-time setup](#one-time-setup) below. Otherwise, run this command in PowerShell from the repository root (the folder containing `app` and `project`).
