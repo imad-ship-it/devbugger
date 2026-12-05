@@ -10,12 +10,12 @@ Open the DevBugger repository folder in VS Code and choose **Terminal → New Te
 npm.cmd --prefix app start
 ```
 
-The launcher builds the React interface and fits the estimators selected in the evaluation notebook. When the terminal prints **DevBugger is ready at http://127.0.0.1:8765**, [open the analyzer](http://127.0.0.1:8765). Keep the terminal open while using the app. Press **Ctrl+C** to stop it.
+The launcher builds the React interface and fits the estimators selected in the evaluation notebook. When the terminal prints **DevBugger is ready at http://127.0.0.1:8765**, [open DevBugger](http://127.0.0.1:8765). Keep the terminal open while using the app. Press **Ctrl+C** to stop it.
 
 ### Try the example
 
-1. Click **Load example** to fill in a verified held-out report.
-2. Click **Analyze report** to see its category and the conditional time estimate. The included GitHub example returns **API error** and **3,413.23 hours**.
+1. On the landing page, choose **Try this report** to open the bug analyser with the verified example filled in. Within the analyser, **Load example** loads the same report.
+2. Choose **Analyse Bug** to see its category and the estimated elapsed time. The included GitHub example returns **API error** and **3,413.23 hours**.
 3. Select a platform and enter a title, description, or both to analyze another report.
 
 GitHub time runs from filing until an issue closes as completed. Stack Overflow time runs from posting a question until its accepted answer is posted. These estimates apply to reports that eventually reach the corresponding outcome. Both include waiting. The average absolute timing error was **5,556 hours** across the 139 held-out reports.
